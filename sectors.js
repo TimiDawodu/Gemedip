@@ -14,17 +14,26 @@ const sectors = [
     '<rect x="33" y="7" width="34" height="55" rx="17"/><path d="M23 39v6a27 27 0 0 0 54 0v-6M50 73v17M33 90h34M34 26h9m-9 9h9m-9 9h9M57 26h9m-9 9h9m-9 9h9M14 31l-7-6m6 18H4m82-12 7-6m-6 18h9"/>'],
   ["Events", "event-spaces", "Invest in venues for live shows, conferences and broadcasts.",
     '<path d="M7 12h86v74H7zM8 55Q36 43 37 13q14 16 26 0 2 30 29 42M8 58q18 4 18 28M92 58Q74 62 74 86M19 14q0 18-10 26m72-26q0 18 10 26M26 76h48M50 75V54m-7 0h14"/><circle cx="50" cy="48" r="5"/>'],
+  ["Creative Spaces", "spaces", "Fund flexible studios, sets and rooms for creative teams.",
+    '<path d="M10 29 50 9l40 20v48L50 94 10 77zM10 29l40 19 40-19M50 48v46M21 71V47l17 8v24M62 57l17-7v15l-17 7z"/>'],
 ];
 
+function sectorUrl(slug) {
+  if (slug === "spaces") return "/opportunities/#Spaces";
+  return slug ? "/opportunities/" + slug + "/" : "mailto:invest@gemedip.com.ng?subject=Music%20investment%20enquiry";
+}
+export const sectorLinks = sectors.map(([name,slug]) =>
+  `<a href="${sectorUrl(slug)}">${name === "Film" ? "Film &amp; Series" : name}${slug ? "" : " (email)"}</a>`).join("");
 export const sectorList = `<section id="sectors" aria-labelledby="sector-title">
   <h2 id="sector-title">Invest in</h2>
   <ul role="list">${sectors.map(([name, slug, description, drawing]) => {
-    if (slug && !offers.some(offer => offer.slug === slug)) throw Error("Missing offer " + slug);
-    const url = slug ? "/opportunities/" + slug + "/" : "mailto:invest@gemedip.com.ng?subject=Music%20investment%20enquiry";
-    return `<li><a class="sector" href="${url}" aria-labelledby="sector-title title-${name}" aria-describedby="info-${name}">
+    if (slug && slug !== "spaces" && !offers.some(offer => offer.slug === slug)) throw Error("Missing offer " + slug);
+    const url = sectorUrl(slug);
+    const key = name.replaceAll(" ", "-");
+    return `<li><a class="sector" href="${url}" aria-labelledby="sector-title title-${key}" aria-describedby="info-${key}">
       <svg aria-hidden="true" viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">${drawing}</svg>
-      <span id="title-${name}">${name}</span>
-      <small id="info-${name}">${description}</small>
+      <span id="title-${key}">${name}</span>
+      <small id="info-${key}">${description}</small>
       <b aria-hidden="true"></b>
     </a></li>`;
   }).join("")}</ul>

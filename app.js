@@ -3,9 +3,30 @@ const all = (s) => [...document.querySelectorAll(s)];
 const header = $("header"),
   menu = $("#menu"),
   toggle = $(".right button");
+const browse = $(".browse");
+const browseToggle = $("#browse-toggle");
+const browseLinks = $("#browse-links");
+function showBrowse(open) {
+  browseToggle.setAttribute("aria-expanded", open);
+  browseLinks.hidden = !open;
+}
+browseToggle.onclick = () => showBrowse(browseLinks.hidden);
+document.addEventListener("click", e => {
+  if (!browse.contains(e.target) || e.target.closest("a")) showBrowse(false);
+});
+document.addEventListener("focusin", e => {
+  if (!browse.contains(e.target)) showBrowse(false);
+  if (!header.contains(e.target)) expand(false);
+});
+for (const link of all("#menu a")) {
+  if (link.pathname === location.pathname && !link.hash)
+    link.setAttribute("aria-current", "page");
+}
 function expand(open) {
+  if (!open) showBrowse(false);
   toggle.setAttribute("aria-expanded", open);
   menu.classList.toggle("open", open);
+  if (open) menu.querySelector("a").focus();
 }
 toggle.onclick = () => expand(!menu.classList.contains("open"));
 document.addEventListener("click", (e) => {
@@ -38,6 +59,11 @@ $("#help input").oninput = (e) => {
 };
 document.addEventListener("keydown", (e) => {
   if (e.key === "Escape") {
+    if (!browseLinks.hidden) {
+      showBrowse(false);
+      browseToggle.focus();
+      return;
+    }
     if (!help.hidden) showHelp(false);
     if (menu.classList.contains("open")) toggle.focus();
 
@@ -49,11 +75,12 @@ function filter(cat) {
   if (!filters.some((b) => b.textContent === cat)) cat = "All";
   filters.forEach((b) => b.setAttribute("aria-pressed", b.textContent === cat));
   all(".grid .card").forEach(
-    (a) => (a.hidden = cat !== "All" && a.dataset.cat !== cat),
+    (a) => (a.hidden = cat === "Spaces" ? a.dataset.block !== "Space" : cat !== "All" && a.dataset.cat !== cat),
   );
 }
 if (filters.length) {
   filter(location.hash.slice(1));
+  window.addEventListener("hashchange", () => filter(location.hash.slice(1)));
   filters.forEach(
     (b) =>
       (b.onclick = () => {
@@ -389,5 +416,3 @@ if (intro) {
   window.addEventListener("scroll", drift, { passive: true });
   reduce.addEventListener("change", drift);
 }
-if (location.pathname.endsWith("/opportunities/"))
-  $('nav a[href$="opportunities/"]').setAttribute("aria-current", "page");
