@@ -67,7 +67,9 @@ if (stage) {
   const cards = all(".stage .card");
   const size = cards.length;
   const reduced = matchMedia("(prefers-reduced-motion: reduce)");
-  let position = 0,
+  let velocity = 0,
+    lastTime = 0,
+    position = 0,
     target = 0,
     frame,
     drag,
@@ -83,26 +85,57 @@ if (stage) {
       const n = mod(i - position + size / 2) - size / 2;
       const distance = Math.abs(n);
       const near = Math.min(distance, 1);
+      const emphasis = near * near * (3 - 2 * near);
       const far = Math.max(0, distance - 1);
       const x = Math.sign(n) * (near * 0.96 + far * 0.8);
-      const scale = 1 - near * 0.24 - far * 0.09;
+      const scale = 1 - emphasis * 0.24 - far * 0.09;
       card.style.transform =
         "translate(" +
         x * 100 +
         "%, " +
-        (-50 * near - 47 * far) +
+        (-50 * emphasis - 47 * far) +
         "px) rotate(" +
         -2.4 * n +
         "deg) scale(" +
         scale +
         ")";
       card.style.opacity = Math.min(1, (size / 2 - distance) * 3);
-      card.style.zIndex = Math.round(10 - 3 * distance);
+      card.style.zIndex = Math.round(3 - distance);
     });
+  }
+  // Exact critically damped response. Retargeting preserves current velocity.
+  function updateBackdrop(){
+    const image = cards[mod(target)].querySelector("img");
+    $("#active").style.setProperty("--back", 'url("' + image.src + '")');
+  }
+  function tick(time) {
+    frame = null;
+    if (drag && suppressClick) {
+      draw();
+      return;
+    }
+    const dt = Math.max(0, (time - lastTime) / 1000);
+    lastTime = time;
+    const rate = 19;
+    const error = position - target;
+    const slope = velocity + rate * error;
+    const decay = Math.exp(-rate * dt);
+    position = target + (error + slope * dt) * decay;
+    velocity = (velocity - rate * slope * dt) * decay;
+    if (
+      reduced.matches ||
+      (Math.abs(position - target) < 0.001 && Math.abs(velocity) < 0.02)
+    ) {
+      position = target;
+      velocity = 0;
+      updateBackdrop();
+    } else {
+      frame = requestAnimationFrame(tick);
+    }
+    draw();
   }
   function select(next, instant = false) {
     clearTimeout(hoverTimer);
-    cancelAnimationFrame(frame);
     target = next;
     const active = cards[mod(target)];
     cards.forEach((card) => {
@@ -111,22 +144,17 @@ if (stage) {
     });
     if (stage.contains(document.activeElement))
       active.focus({ preventScroll: true });
-    $("#active").style.setProperty(
-      "--back",
-      "url(" + active.querySelector("img").src + ")",
-    );
-    const start = performance.now(),
-      from = position;
-    function tick(time) {
-      const t =
-        instant || reduced.matches
-          ? 1
-          : Math.min(1, Math.max(0, (time - start) / 490));
-      position = target + (from - target) * (1 - t) ** 3;
+    if (instant || reduced.matches) {
+      cancelAnimationFrame(frame);
+      frame = null;
+      position = target;
+      velocity = 0;
+      updateBackdrop();
       draw();
-      frame = t < 1 ? requestAnimationFrame(tick) : null;
+    } else if (frame == null) {
+      lastTime = performance.now();
+      frame = requestAnimationFrame(tick);
     }
-    tick(start);
   }
   function centre(card) {
     const offset =
@@ -137,7 +165,7 @@ if (stage) {
   // Require actual pointer travel after a selection. A moving card beneath a
   // stationary cursor must never start another rotation.
   function hover(e) {
-    if (e.pointerType !== "mouse" || e.buttons || frame) return;
+    if (e.pointerType !== "mouse" || e.buttons) return;
     const x = e.clientX,
       y = e.clientY;
     if (hoverAnchor && Math.hypot(x - hoverAnchor.x, y - hoverAnchor.y) < 24)
@@ -146,11 +174,11 @@ if (stage) {
     const card = e.target.closest(".card");
     if (!card || card === cards[mod(target)]) return;
     hoverTimer = setTimeout(() => {
-      if (!drag && !frame && card.matches(":hover")) {
+      if (!drag && card.matches(":hover")) {
         hoverAnchor = { x, y };
         centre(card);
       }
-    }, 115);
+    }, 95);
   }
   stage.addEventListener(
     "wheel",
@@ -169,7 +197,13 @@ if (stage) {
       wheelDistance += delta * (e.deltaMode === 1 ? 16 : 1);
       if (Math.abs(wheelDistance) >= 55) {
         hoverAnchor = { x: e.clientX, y: e.clientY };
-        select(target + Math.sign(wheelDistance));
+        const direction = Math.sign(wheelDistance);
+        // Limit the queue during trackpad momentum and reverse immediately.
+        const base =
+          (target - position) * direction < -0.05
+            ? Math.round(position)
+            : target;
+        if ((base - position) * direction < 1.2) select(base + direction);
         wheelDistance = 0;
       }
     },
@@ -195,12 +229,14 @@ if (stage) {
       suppressClick = true;
       cancelAnimationFrame(frame);
       frame = null;
+      velocity = 0;
       drag.origin = position;
+      drag.step = cards[0].offsetWidth * 0.9;
       stage.setPointerCapture(e.pointerId);
       stage.classList.add("dragging");
     }
-    position = drag.origin + dx / (cards[0].offsetWidth * 0.9);
-    draw();
+    position = drag.origin + dx / drag.step;
+    if (frame == null) frame = requestAnimationFrame(tick);
   };
   function finish(e) {
     if (e.type === "lostpointercapture" && e.target !== stage) return;
@@ -209,6 +245,8 @@ if (stage) {
     drag = null;
     stage.classList.remove("dragging");
     if (!suppressClick) return;
+    cancelAnimationFrame(frame);
+    frame = null;
     hoverAnchor = { x: e.clientX, y: e.clientY };
     let next = Math.round(position);
     if (next === target && Math.abs(dx) > 32) next += Math.sign(dx);
