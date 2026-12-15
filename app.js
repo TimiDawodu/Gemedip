@@ -64,67 +64,128 @@ if (filters.length) {
 }
 const stage = $(".stage");
 if (stage) {
-  let current = 0;
   const cards = all(".stage .card");
-  function select(index) {
-    current = (index + cards.length) % cards.length;
+  const size = cards.length;
+  const reduced = matchMedia("(prefers-reduced-motion: reduce)");
+  let position = 0,
+    target = 0,
+    frame,
+    drag,
+    suppressClick = false;
+  let hoverTimer,
+    hoverAnchor,
+    lastWheel = -Infinity,
+    wheelDistance = 0;
+  const mod = (n) => ((n % size) + size) % size;
+  // Wrap beyond either edge. Only the centre card is full size.
+  function draw() {
     cards.forEach((card, i) => {
-      let n = ((i - current + cards.length + 2) % cards.length) - 2;
-      // Reposition the one card crossing the loop boundary off the moving track.
-      const previous = Number(card.style.getPropertyValue("--n"));
-      card
-        .getAnimations()
-        .filter((a) => a.id === "wrap")
-        .forEach((a) => a.cancel());
-      card.style.setProperty("--n", n);
-      card.style.setProperty("--drop", -16 * n * n + "px");
-      if (!reduced.matches && Math.abs(n - previous) > 2) {
-        card.classList.add("wrapping");
-        void card.offsetWidth;
-        card.classList.remove("wrapping");
-        card.animate(
-          [{ opacity: 0 }, { opacity: 0, offset: 0.36 }, { opacity: 1 }],
-          { duration: 600, id: "wrap" },
-        );
-      }
-      card.classList.toggle("selected", !n);
-      card.style.opacity = Math.abs(n) > 2 ? 0 : 1;
-      card.tabIndex = n ? -1 : 0;
-      card.inert = Math.abs(n) > 2;
+      const n = mod(i - position + size / 2) - size / 2;
+      const distance = Math.abs(n);
+      const near = Math.min(distance, 1);
+      const far = Math.max(0, distance - 1);
+      const x = Math.sign(n) * (near * 0.96 + far * 0.8);
+      const scale = 1 - near * 0.24 - far * 0.09;
+      card.style.transform =
+        "translate(" +
+        x * 100 +
+        "%, " +
+        (-50 * near - 47 * far) +
+        "px) rotate(" +
+        -2.4 * n +
+        "deg) scale(" +
+        scale +
+        ")";
+      card.style.opacity = Math.min(1, (size / 2 - distance) * 3);
+      card.style.zIndex = Math.round(10 - 3 * distance);
+    });
+  }
+  function select(next, instant = false) {
+    clearTimeout(hoverTimer);
+    cancelAnimationFrame(frame);
+    target = next;
+    const active = cards[mod(target)];
+    cards.forEach((card) => {
+      card.classList.toggle("selected", card === active);
+      card.tabIndex = card === active ? 0 : -1;
     });
     if (stage.contains(document.activeElement))
-      cards[current].focus({ preventScroll: true });
+      active.focus({ preventScroll: true });
     $("#active").style.setProperty(
       "--back",
-      "url(" + cards[current].querySelector("img").src + ")",
+      "url(" + active.querySelector("img").src + ")",
     );
+    const start = performance.now(),
+      from = position;
+    function tick(time) {
+      const t =
+        instant || reduced.matches
+          ? 1
+          : Math.min(1, Math.max(0, (time - start) / 490));
+      position = target + (from - target) * (1 - t) ** 3;
+      draw();
+      frame = t < 1 ? requestAnimationFrame(tick) : null;
+    }
+    tick(start);
   }
-  const reduced = matchMedia("(prefers-reduced-motion: reduce)");
-  let drag,
-    suppressClick = false;
-  let lastWheel = -Infinity;
+  function centre(card) {
+    const offset =
+      mod(cards.indexOf(card) - target + Math.floor(size / 2)) -
+      Math.floor(size / 2);
+    if (offset) select(target + offset);
+  }
+  // Require actual pointer travel after a selection. A moving card beneath a
+  // stationary cursor must never start another rotation.
+  function hover(e) {
+    if (e.pointerType !== "mouse" || e.buttons || frame) return;
+    const x = e.clientX,
+      y = e.clientY;
+    if (hoverAnchor && Math.hypot(x - hoverAnchor.x, y - hoverAnchor.y) < 24)
+      return;
+    clearTimeout(hoverTimer);
+    const card = e.target.closest(".card");
+    if (!card || card === cards[mod(target)]) return;
+    hoverTimer = setTimeout(() => {
+      if (!drag && !frame && card.matches(":hover")) {
+        hoverAnchor = { x, y };
+        centre(card);
+      }
+    }, 115);
+  }
   stage.addEventListener(
     "wheel",
     (e) => {
-      if (Math.abs(e.deltaX) <= Math.abs(e.deltaY) || e.ctrlKey) return;
+      const delta = e.shiftKey && !e.deltaX ? e.deltaY : e.deltaX;
+      if (
+        e.ctrlKey ||
+        !delta ||
+        (!e.shiftKey && Math.abs(delta) <= Math.abs(e.deltaY))
+      )
+        return;
       e.preventDefault();
       const now = performance.now();
-      if (now - lastWheel > 200) {
-        select(current + Math.sign(e.deltaX));
-      }
+      if (now - lastWheel > 180 || wheelDistance * delta < 0) wheelDistance = 0;
       lastWheel = now;
+      wheelDistance += delta * (e.deltaMode === 1 ? 16 : 1);
+      if (Math.abs(wheelDistance) >= 55) {
+        hoverAnchor = { x: e.clientX, y: e.clientY };
+        select(target + Math.sign(wheelDistance));
+        wheelDistance = 0;
+      }
     },
     { passive: false },
   );
   stage.ondragstart = () => false;
   stage.onpointerdown = (e) => {
     if (!e.isPrimary || e.button !== 0) return;
+    clearTimeout(hoverTimer);
     suppressClick = false;
     drag = { id: e.pointerId, x: e.clientX, y: e.clientY };
   };
   stage.onpointermove = (e) => {
-    if (drag?.id !== e.pointerId) return;
-    const dx = e.clientX - drag.x;
+    if (!drag) return hover(e);
+    if (drag.id !== e.pointerId) return;
+    const dx = drag.x - e.clientX;
     if (!suppressClick) {
       if (Math.abs(dx) < 6) return;
       if (Math.abs(dx) < Math.abs(e.clientY - drag.y)) {
@@ -132,11 +193,14 @@ if (stage) {
         return;
       }
       suppressClick = true;
+      cancelAnimationFrame(frame);
+      frame = null;
+      drag.origin = position;
       stage.setPointerCapture(e.pointerId);
       stage.classList.add("dragging");
     }
-    stage.style.transform =
-      "translateX(" + Math.max(-600, Math.min(600, dx * 0.88)) + "px)";
+    position = drag.origin + dx / (cards[0].offsetWidth * 0.9);
+    draw();
   };
   function finish(e) {
     if (e.type === "lostpointercapture" && e.target !== stage) return;
@@ -144,35 +208,37 @@ if (stage) {
     const dx = drag.x - e.clientX;
     drag = null;
     stage.classList.remove("dragging");
-    stage.style.transform = "";
-    if (e.type === "pointerup" && suppressClick && Math.abs(dx) > 32) {
-      const step = cards[current].offsetWidth + 18;
-      const count = Math.min(2, Math.max(1, Math.round(Math.abs(dx) / step)));
-      select(current + count * Math.sign(dx));
-    }
+    if (!suppressClick) return;
+    hoverAnchor = { x: e.clientX, y: e.clientY };
+    let next = Math.round(position);
+    if (next === target && Math.abs(dx) > 32) next += Math.sign(dx);
+    select(e.type === "pointerup" ? next : target);
   }
   stage.onpointerup =
     stage.onpointercancel =
     stage.onlostpointercapture =
       finish;
   stage.onpointerleave = () => {
+    clearTimeout(hoverTimer);
+    hoverAnchor = null;
     if (!suppressClick) drag = null;
   };
   stage.onclick = (e) => {
     if (suppressClick && e.detail) return e.preventDefault();
-    const target = e.target.closest(".card");
-    if (!target || target === cards[current] || e.ctrlKey || e.metaKey) return;
+    const card = e.target.closest(".card");
+    if (!card || card === cards[mod(target)] || e.ctrlKey || e.metaKey) return;
     e.preventDefault();
-    select(cards.indexOf(target));
-    target.focus({ preventScroll: true });
+    hoverAnchor = { x: e.clientX, y: e.clientY };
+    centre(card);
+    card.focus({ preventScroll: true });
   };
   stage.onkeydown = (e) => {
     if (!["ArrowLeft", "ArrowRight"].includes(e.key)) return;
     e.preventDefault();
-    select(current + (e.key === "ArrowRight" ? 1 : -1));
-    cards[current].focus({ preventScroll: true });
+    select(target + (e.key === "ArrowRight" ? 1 : -1));
+    cards[mod(target)].focus({ preventScroll: true });
   };
-  select(0);
+  select(0, true);
 }
 const estimate = $("#estimate");
 if (estimate) {

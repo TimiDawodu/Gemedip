@@ -1660,11 +1660,11 @@ nav a[aria-current] {
 }
 
 .stage {
-  --width: clamp(255px, 20.5vw, 355px);
+  --width: clamp(270px, 23vw, 365px);
   display: grid;
   grid-template-columns: var(--width);
   justify-content: center;
-  margin: 108px auto 50px;
+  margin: 88px auto 50px;
   touch-action: pan-y pinch-zoom;
   user-select: none;
   cursor: grab;
@@ -1672,16 +1672,13 @@ nav a[aria-current] {
 }
 .stage .card {
   grid-area: 1/1;
-  cursor: grab;
-  transform: translate(calc(var(--n) * (100% + 18px)), var(--drop))
-    rotate(calc(var(--n) * -2.4deg)) scale(0.965);
-  transition:
-    transform 0.58s cubic-bezier(0.2, 0.65, 0.22, 1),
-    box-shadow 0.35s;
+  transition: box-shadow 0.35s;
+  will-change: transform;
+  cursor: pointer;
 }
 @media (min-width: 1280px) {
   .stage {
-    --width: clamp(232px, 18.1vw, 355px);
+    --width: clamp(280px, 22.5vw, 365px);
   }
 }
 .stage img {
@@ -1696,14 +1693,6 @@ nav a[aria-current] {
 .stage .card:hover {
   box-shadow: 0 16px 50px #0005;
 }
-.stage .card.wrapping,
-.stage.dragging {
-  transition: none;
-}
-.stage.dragging,
-.stage.dragging .card {
-  cursor: grabbing;
-}
 @media (max-width: 767px) {
   .stage {
     --width: min(72vw, 288px);
@@ -1713,3 +1702,4 @@ nav a[aria-current] {
     padding: 0 13px 19px;
   }
 }
+.stage.dragging, .stage.dragging .card { cursor: grabbing; }
