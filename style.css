@@ -1153,10 +1153,11 @@ nav a[aria-current] {
   font-weight: 400;
 }
 .work > p {
+  text-wrap: pretty;
   font-size: clamp(24px, 2.32vw, 44px);
   line-height: 1.12;
-  max-width: 68vw;
-  margin-bottom: 6vw;
+  max-width: 48vw;
+  margin-bottom: 9.8vw;
   color: #353535;
   letter-spacing: -0.035em;
 }
@@ -1588,6 +1589,7 @@ nav a[aria-current] {
   background: #e7ef47;
 }
 .bulletins strong {
+  font-variant-numeric: tabular-nums;
   font-size: clamp(32px, 4vw, 82px);
 }
 .bulletins p {

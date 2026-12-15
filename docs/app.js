@@ -340,6 +340,38 @@ all(".work article,.bulletins>*").forEach((item, i) => {
   );
   observer.observe(item);
 });
+// Keep the published figure available to screen readers and without JavaScript.
+const motionPreference = matchMedia("(prefers-reduced-motion: reduce)");
+if (!motionPreference.matches) {
+  const counters = new IntersectionObserver((entries) => {
+    for (const entry of entries) {
+      if (entry.intersectionRatio < 0.6) continue;
+      const figure = entry.target;
+      counters.unobserve(figure);
+      const label = figure.getAttribute("aria-label");
+      const number = label.match(/[\d.]+/)[0];
+      const decimals = number.split(".")[1]?.length || 0;
+      const units = Math.round(Number(number) * 10 ** decimals);
+      const start = performance.now() + 180;
+
+      function tick(now) {
+        const t = motionPreference.matches ? 1 : Math.min(1, Math.max(0, (now - start) / 1800));
+        const value = Math.floor(units * (1 - (1 - t) ** 2));
+        const display = (value / 10 ** decimals).toFixed(decimals);
+        figure.firstElementChild.textContent = label.replace(number, display);
+        if (t < 1) requestAnimationFrame(tick);
+      }
+      requestAnimationFrame(tick);
+    }
+  }, { threshold: 0.6 });
+
+  for (const figure of all(".bulletins strong")) {
+    const label = figure.getAttribute("aria-label");
+    figure.firstElementChild.textContent = label.replace(/[\d.]+/, "0");
+    counters.observe(figure);
+  }
+}
+
 const intro = $(".statement");
 if (intro) {
   const reduce = matchMedia("(prefers-reduced-motion: reduce)");
