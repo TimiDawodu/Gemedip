@@ -1,3 +1,4 @@
+import { sectorList } from "./sectors.js";
 import { industryStats, contactPanel, work, guide } from "./sections.js";
 import { mkdirSync, writeFileSync, cpSync } from "node:fs";
 import { offers } from "./offers.js";
@@ -110,6 +111,7 @@ page(
   "Invest in African creativity",
   hero +
     industryStats +
+    sectorList +
     work +
     how +
     active +
