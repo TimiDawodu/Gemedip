@@ -152,39 +152,7 @@ nav {
   border-color: #fff;
   box-shadow: 0 10px 50px #1c124415;
 }
-nav summary:after {
-  content: "";
-  display: inline-block;
-  width: 6px;
-  height: 6px;
-  border: solid currentColor;
-  border-width: 0 1.5px 1.5px 0;
-  transform: rotate(45deg);
-  margin: 0 1px 3px 7px;
-}
-nav details[open] summary:after {
-  transform: rotate(225deg);
-  margin-bottom: 0;
-}
-nav details div {
-  position: absolute;
-  right: 0;
-  top: calc(100% + 9px);
-  background: white;
-  border-radius: 18px;
-  color: var(--ink);
-  box-shadow: 0 10px 40px #160c3433;
-  display: grid;
-  padding: 10px;
-  min-width: 175px;
-}
-nav details a {
-  padding: 10px;
-  border-radius: 10px;
-}
 nav a:hover,
-nav summary:hover,
-.right > a:first-child:hover,
 footer a:hover {
   text-decoration: underline;
   text-underline-offset: 5px;
@@ -477,13 +445,6 @@ footer a:hover {
   font-size: 18px;
   padding-inline: 15px;
 }
-.stage {
-  position: relative;
-  height: clamp(435px, 35vw, 570px);
-  margin: 60px 0 28px;
-  --space: 20.7vw;
-  touch-action: pan-y;
-}
 .card {
   border-radius: 36px 36px 28px 28px;
   padding: 6px;
@@ -552,35 +513,6 @@ footer a:hover {
 }
 .card small:last-child {
   align-self: end;
-}
-.stage .card {
-  position: absolute;
-  top: 0;
-  width: clamp(285px, 24.7vw, 425px);
-  left: 50%;
-  transform: translateX(calc(-50% + var(--n) * var(--space))) scale(0.76);
-  transform-origin: 50% 0;
-  transition:
-    transform 0.65s cubic-bezier(0.2, 0.65, 0.22, 1),
-    opacity 0.4s,
-    background 0.3s,
-    box-shadow 0.4s;
-}
-.stage .card:not(.selected) {
-  background: transparent;
-  box-shadow: none;
-}
-.stage .card:not(.selected) > div {
-  visibility: hidden;
-}
-.stage img {
-  aspect-ratio: 1.39;
-  border-radius: 40px;
-}
-.stage .selected {
-  z-index: 1;
-  transform: translateX(-50%);
-  border-radius: 46px 46px 28px 28px;
 }
 .controls {
   gap: 18px;
@@ -664,7 +596,7 @@ details p a {
 .pair a:last-child {
   background:
     linear-gradient(#0007, #0002),
-    url(assets/partnership.jpg) center/cover;
+    url(assets/6.webp) center/cover;
 }
 .pair strong {
   font-weight: 400;
@@ -893,15 +825,11 @@ caption {
   .hero h1 {
     font-size: 5.9vw;
   }
-  .stage {
-    --space: 24vw;
-  }
 }
 @media (max-width: 991px) {
   header {
     padding: 20px 24px;
   }
-  .right > a:first-child,
   nav {
     display: none;
   }
@@ -930,11 +858,6 @@ caption {
     box-shadow: 0 10px 40px #15153238;
     font-size: 16px;
   }
-  nav details div {
-    position: static;
-    box-shadow: none;
-    padding-bottom: 0;
-  }
   .hero {
     padding: 180px 4% 100px;
     min-height: 85svh;
@@ -944,9 +867,6 @@ caption {
   }
   .hero p {
     max-width: 430px;
-  }
-  .stage {
-    --space: 30vw;
   }
   .grid {
     grid-template-columns: repeat(2, 1fr);
@@ -1052,14 +972,6 @@ caption {
   .dots {
     gap: 10px;
   }
-  .stage {
-    --space: 70vw;
-    height: 440px;
-    margin-top: 38px;
-  }
-  .stage .card:not(.selected) {
-    transform: translateX(calc(-50% + var(--n) * var(--space))) scale(0.67);
-  }
   #active h2 {
     padding: 0 22px;
   }
@@ -1139,32 +1051,9 @@ caption {
   .filters button {
     min-height: 36px;
   }
-  .stage {
-    --space: 85vw;
-  }
 }
 .home header:not(.solid) {
   background: linear-gradient(#0005, transparent);
-}
-.stage {
-  --space: 21.8vw;
-}
-.stage .card:not(.selected) {
-  translate: 0 32px;
-}
-.stage .card {
-  transition:
-    transform 0.65s cubic-bezier(0.2, 0.65, 0.22, 1),
-    translate 0.65s,
-    opacity 0.4s,
-    background 0.3s,
-    box-shadow 0.4s;
-}
-.stage .card:not(.selected) > div {
-  display: none;
-}
-.stage .selected > div {
-  animation: enter 0.35s;
 }
 .inner .ask,
 .solid ~ .ask {
@@ -1180,27 +1069,7 @@ caption {
 .solid ~ .ask svg:last-child {
   display: none;
 }
-@media (max-width: 1240px) {
-  .stage {
-    --space: 255px;
-  }
-}
-@media (max-width: 767px) {
-  .stage {
-    --space: 250px;
-  }
-  .stage .card:not(.selected) {
-    transform: translateX(calc(-50% + var(--n) * var(--space))) scale(0.68);
-  }
-}
-@media (max-width: 360px) {
-  .stage .card {
-    width: 260px;
-  }
-  .stage {
-    --space: 222px;
-  }
-}
+
 @media (prefers-reduced-motion: reduce) {
   * {
     animation: none !important;
@@ -1271,15 +1140,6 @@ caption {
   .review {
     padding: 65px 6%;
   }
-}
-.stage .card:not(.selected):hover {
-  translate: 0 24px;
-}
-.stage .card:not(.selected):hover img {
-  box-shadow: 0 0 0 4px white;
-}
-.stage .selected:hover {
-  translate: 0 -5px;
 }
 .hero h1 {
   letter-spacing: -0.056em;
@@ -1547,9 +1407,6 @@ nav a[aria-current] {
 .card h3 {
   font-size: 17px;
 }
-.stage {
-  height: clamp(475px, 36vw, 600px);
-}
 .guide {
   max-width: 1040px;
   margin: auto;
@@ -1703,9 +1560,6 @@ nav a[aria-current] {
   .pair a:first-child:after {
     width: 16%;
   }
-  .stage {
-    height: 470px;
-  }
 }
 .diagonal {
   flex-shrink: 0;
@@ -1726,36 +1580,6 @@ nav a[aria-current] {
   color: white;
 }
 
-.stage {
-  user-select: none;
-  cursor: grab;
-  transition: transform 0.42s cubic-bezier(0.2, 0.65, 0.22, 1);
-}
-.stage .card {
-  cursor: grab;
-}
-.stage.dragging,
-.stage.dragging .card {
-  cursor: grabbing;
-  transition: none;
-}
-@media (prefers-reduced-motion: no-preference) {
-  .stage.hint {
-    animation: swipeHint 1.55s 0.2s both;
-  }
-  @keyframes swipeHint {
-    0%,
-    100% {
-      transform: none;
-    }
-    34% {
-      transform: translateX(-38px);
-    }
-    72% {
-      transform: translateX(22px);
-    }
-  }
-}
 .bulletins a:nth-child(3) {
   background: #e7ef47;
 }
@@ -1792,7 +1616,9 @@ nav a[aria-current] {
 
 /* Preserve the portrait framing alongside the hero copy. */
 @media (min-width: 768px) {
-  .hero { background: #031117; }
+  .hero {
+    background: #031117;
+  }
   .hero > img {
     left: auto;
     width: 61%;
@@ -1801,13 +1627,107 @@ nav a[aria-current] {
   }
 }
 @media (max-width: 767px) {
-  .hero > img { height: 54%; object-position: center 67%; mask-image: linear-gradient(black 55%,transparent); }
+  .hero > img {
+    height: 54%;
+    object-position: center 67%;
+    mask-image: linear-gradient(black 55%, transparent);
+  }
 }
-.card img[src$="film-camera.jpg"] {object-position: center 90%}
-.card img[src$="production-camera.jpg"] {object-position: center 77%}
-.card img[src$="podcast-set.jpg"] {object-position: center 68%}
-.card img[src$="content-set.jpg"] {object-position: center 61%}
-.card img[src$="conference.jpg"] {object-position: center 59%}
-.work img[src$="funding-agreement.jpg"] {object-position: center 58%}
-.project img {aspect-ratio: 1 / 1;object-fit: cover}
-.project img[src$="film-camera.jpg"] {object-position: bottom}
+.card img[src$="film-camera.jpg"] {
+  object-position: center 90%;
+}
+.card img[src$="production-camera.jpg"] {
+  object-position: center 77%;
+}
+.card img[src$="podcast-set.jpg"] {
+  object-position: center 68%;
+}
+.card img[src$="content-set.jpg"] {
+  object-position: center 61%;
+}
+.card img[src$="conference.jpg"] {
+  object-position: center 59%;
+}
+.work img[src$="funding-agreement.jpg"] {
+  object-position: center 58%;
+}
+.project img {
+  aspect-ratio: 1 / 1;
+  object-fit: cover;
+}
+.project img[src$="film-camera.jpg"] {
+  object-position: bottom;
+}
+
+.stage {
+  --width: clamp(255px, 20.5vw, 355px);
+  display: grid;
+  grid-template-columns: var(--width);
+  justify-content: center;
+  margin: 54px auto 103px;
+  touch-action: pan-y pinch-zoom;
+  user-select: none;
+  cursor: grab;
+  transition: transform 0.58s cubic-bezier(0.2, 0.65, 0.22, 1);
+}
+.stage .card {
+  grid-area: 1/1;
+  cursor: grab;
+  transform: translate(calc(var(--n) * (100% + 18px)), var(--drop))
+    rotate(calc(var(--n) * 2.4deg)) scale(0.965);
+  transition:
+    transform 0.58s cubic-bezier(0.2, 0.65, 0.22, 1),
+    box-shadow 0.35s;
+}
+@media (min-width: 1280px) {
+  .stage {
+    --width: clamp(232px, 18.1vw, 355px);
+  }
+}
+.stage img {
+  aspect-ratio: 1.39;
+}
+.stage .selected {
+  transform: none;
+  z-index: 1;
+  cursor: pointer;
+  box-shadow: 0 22px 48px #0004;
+}
+.stage .card:hover {
+  box-shadow: 0 16px 50px #0005;
+}
+.stage .card.wrapping,
+.stage.dragging {
+  transition: none;
+}
+.stage.dragging,
+.stage.dragging .card {
+  cursor: grabbing;
+}
+@media (max-width: 767px) {
+  .stage {
+    --width: min(72vw, 288px);
+    margin: 40px auto 65px;
+  }
+  .stage .card > div {
+    padding: 0 13px 19px;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .stage.hint {
+    animation: swipeHint 1.65s 0.18s 2;
+  }
+  @keyframes swipeHint {
+    0%,
+    85%,
+    100% {
+      transform: none;
+    }
+    32% {
+      transform: translateX(32px);
+    }
+    60% {
+      transform: translateX(-6px);
+    }
+  }
+}

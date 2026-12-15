@@ -10,7 +10,7 @@ const arrow =
   '<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 12H21M13 4L21 12L13 20"/></svg>';
 
 const chat = "https://wa.me/2348092323235?text=";
-const header = `<header>${logo}<nav id="menu"><a href="/#how">How it works</a><a href="/opportunities/">Opportunities</a><details><summary>Resources</summary><div><a href="/investors/">Investor guide</a><a href="/#work">What we do</a><a href="/#insights">Creative Industry Stats</a><a href="/#blocks">Funding blocks</a><a href="/#faq">FAQs</a><a href="/#contact">Contact us</a></div></details><a class="mobile" href="/diaspora/">Diaspora</a></nav><div class="right"><a href="/diaspora/">Diaspora</a><a class="accent" href="/opportunities/">Get started</a><button class="mobile" aria-controls="menu" aria-expanded="false" aria-label="Menu"><span></span></button></div></header>`;
+const header = `<header>${logo}<nav id="menu"><a href="/#how">How it works</a><a href="/opportunities/">Opportunities</a><a href="/investors/">Investor guide</a><a href="/#faq">FAQs</a><a href="/#contact">Contact us</a></nav><div class="right"><a class="accent" href="/opportunities/">Get started</a><button class="mobile" aria-controls="menu" aria-expanded="false" aria-label="Menu"><span></span></button></div></header>`;
 const faq = [
   [
     "What is Gemedip?",
@@ -104,7 +104,7 @@ const blocks = `<section id="blocks"><h2>Where your money goes</h2><p>Space, Gea
       `<article><img alt="" loading="lazy" src="/assets/${n.toLowerCase()}.jpg"><h3>${n} Block</h3><p>${d}</p></article>`,
   )
   .join("")}</div></section>`;
-const pair = `<section class="pair"><a href="/opportunities/">Investments<strong>Invest with Gemedip</strong><span>Explore opportunities ${arrow}</span></a><a href="/diaspora/">Diaspora<strong>Invest from abroad</strong><span>Talk to our team ${arrow}</span></a></section>`;
+const pair = `<section class="pair"><a href="/opportunities/">Investments<strong>Invest with Gemedip</strong><span>Explore opportunities ${arrow}</span></a><a href="/creators/">Creators<strong>Fund your project</strong><span>Apply for funding ${arrow}</span></a></section>`;
 page(
   "",
   "Invest in African creativity",

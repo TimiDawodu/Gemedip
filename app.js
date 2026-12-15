@@ -2,12 +2,10 @@ const $ = (s) => document.querySelector(s);
 const all = (s) => [...document.querySelectorAll(s)];
 const header = $("header"),
   menu = $("#menu"),
-  toggle = $(".right button"),
-  resources = $("nav details");
+  toggle = $(".right button");
 function expand(open) {
   toggle.setAttribute("aria-expanded", open);
   menu.classList.toggle("open", open);
-  if (!open) resources.open = false;
 }
 toggle.onclick = () => expand(!menu.classList.contains("open"));
 document.addEventListener("click", (e) => {
@@ -42,7 +40,7 @@ document.addEventListener("keydown", (e) => {
   if (e.key === "Escape") {
     if (!help.hidden) showHelp(false);
     if (menu.classList.contains("open")) toggle.focus();
-    else if (resources.open) $("nav summary").focus();
+
     expand(false);
   }
 });
@@ -72,22 +70,30 @@ if (stage) {
     current = (index + cards.length) % cards.length;
     cards.forEach((card, i) => {
       let n = ((i - current + cards.length + 2) % cards.length) - 2;
-      // Keep the wrapping card behind the row instead of flying across it.
-      if (
-        !reduced.matches &&
-        Math.abs(n - Number(card.style.getPropertyValue("--n"))) > 2
-      ) {
+      // Reposition the one card crossing the loop boundary off the moving track.
+      const previous = Number(card.style.getPropertyValue("--n"));
+      card
+        .getAnimations()
+        .filter((a) => a.id === "wrap")
+        .forEach((a) => a.cancel());
+      card.style.setProperty("--n", n);
+      card.style.setProperty("--drop", n * n * 16 + "px");
+      if (!reduced.matches && Math.abs(n - previous) > 2) {
+        card.classList.add("wrapping");
+        void card.offsetWidth;
+        card.classList.remove("wrapping");
         card.animate(
-          [{ opacity: 0 }, { opacity: 0, offset: 0.77 }, { opacity: 1 }],
-          680,
+          [{ opacity: 0 }, { opacity: 0, offset: 0.36 }, { opacity: 1 }],
+          { duration: 600, id: "wrap" },
         );
       }
-      card.style.setProperty("--n", n);
       card.classList.toggle("selected", !n);
       card.style.opacity = Math.abs(n) > 2 ? 0 : 1;
       card.tabIndex = n ? -1 : 0;
       card.inert = Math.abs(n) > 2;
     });
+    if (stage.contains(document.activeElement))
+      cards[current].focus({ preventScroll: true });
     $("#active").style.setProperty(
       "--back",
       "url(" + cards[current].querySelector("img").src + ")",
@@ -105,6 +111,21 @@ if (stage) {
   let drag,
     suppressClick = false;
   hint.observe(stage);
+  let lastWheel = -Infinity;
+  stage.addEventListener(
+    "wheel",
+    (e) => {
+      if (Math.abs(e.deltaX) <= Math.abs(e.deltaY) || e.ctrlKey) return;
+      e.preventDefault();
+      const now = performance.now();
+      if (now - lastWheel > 200) {
+        stage.classList.remove("hint");
+        select(current + Math.sign(e.deltaX));
+      }
+      lastWheel = now;
+    },
+    { passive: false },
+  );
   stage.ondragstart = () => false;
   stage.onpointerdown = (e) => {
     if (!e.isPrimary || e.button !== 0) return;
@@ -127,7 +148,7 @@ if (stage) {
       stage.classList.add("dragging");
     }
     stage.style.transform =
-      "translateX(" + Math.max(-180, Math.min(180, dx * 0.72)) + "px)";
+      "translateX(" + Math.max(-600, Math.min(600, dx * 0.88)) + "px)";
   };
   function finish(e) {
     if (e.type === "lostpointercapture" && e.target !== stage) return;
@@ -136,8 +157,11 @@ if (stage) {
     drag = null;
     stage.classList.remove("dragging");
     stage.style.transform = "";
-    if (e.type === "pointerup" && suppressClick && Math.abs(dx) > 32)
-      select(current + Math.sign(dx));
+    if (e.type === "pointerup" && suppressClick && Math.abs(dx) > 32) {
+      const step = cards[current].offsetWidth + 18;
+      const count = Math.min(2, Math.max(1, Math.round(Math.abs(dx) / step)));
+      select(current + count * Math.sign(dx));
+    }
   }
   stage.onpointerup =
     stage.onpointercancel =
@@ -147,7 +171,12 @@ if (stage) {
     if (!suppressClick) drag = null;
   };
   stage.onclick = (e) => {
-    if (suppressClick && e.detail) e.preventDefault();
+    if (suppressClick && e.detail) return e.preventDefault();
+    const target = e.target.closest(".card");
+    if (!target || target === cards[current] || e.ctrlKey || e.metaKey) return;
+    e.preventDefault();
+    select(cards.indexOf(target));
+    target.focus({ preventScroll: true });
   };
   stage.onkeydown = (e) => {
     if (!["ArrowLeft", "ArrowRight"].includes(e.key)) return;
