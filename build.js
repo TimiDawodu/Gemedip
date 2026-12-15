@@ -75,37 +75,33 @@ function page(path, title, body) {
   );
 }
 function card(o) {
-  return `<a class="card" data-cat="${o.category}" href="/opportunities/${o.slug}/"><img src="/assets/doc-0${o.image}.jpg" alt="" loading="lazy"><div><span>${o.block} Block</span><strong>30% target</strong><small>${o.asset ? "Medium-Term tier · 12 months" : "Term agreed per production"}</small><h3>${o.title}</h3><p>${o.summary}</p><b>₦25,000</b><small>Minimum investment</small></div></a>`;
+  return `<a class="card" data-cat="${o.category}" href="/opportunities/${o.slug}/"><img src="/assets/${o.image}.jpg" alt="" loading="lazy"><div><span>${o.block} Block</span><strong>30% target</strong><small>${o.asset ? "Medium-Term tier · 12 months" : "Term agreed per production"}</small><h3>${o.title}</h3><p>${o.summary}</p><b>₦25,000</b><small>Minimum investment</small></div></a>`;
 }
 const catalogue = `<div class="filters" role="group" aria-label="Filter opportunities">${["All", ...offers.map((o) => o.category)].map((x) => `<button aria-pressed="${x === "All"}">${x}</button>`).join("")}</div><div class="grid">${offers.map(card).join("")}</div>`;
-const hero = `<section class="hero"><img src="/assets/hero.webp" fetchpriority="high" alt=""><div><h1>Invest in the<br>next wave of<br>African creativity.</h1><p>From Nigeria or abroad, fund a studio, film or equipment purchase directly. Private placements start at ₦25,000.</p><div class="actions"><a class="primary" href="/opportunities/">Explore opportunities <i>${arrow}</i></a><a class="outline" href="#how">How it works</a></div></div></section>`;
+const hero = `<section class="hero"><img src="/assets/hero-camera.jpg" fetchpriority="high" alt=""><div><h1>Invest in the<br>next wave of<br>African creativity.</h1><p>From Nigeria or abroad, fund a studio, film or equipment purchase directly. Private placements start at ₦25,000.</p><div class="actions"><a class="primary" href="/opportunities/">Explore opportunities <i>${arrow}</i></a><a class="outline" href="#how">How it works</a></div></div></section>`;
 const how = `<section id="how" aria-label="How it works"><h2>Invest. Earn. Repeat.</h2><div class="loop"><article><i>₦</i><h3>Choose a project</h3><p>Choose what to fund directly, starting at ₦25,000. Our team will confirm availability and walk you through the agreement.</p></article><div class="dots"><b></b><b></b><b></b><b></b></div><article><i>%</i><h3>Receive your returns</h3><p>Follow monthly reports and receive cash or eligible creative services as agreed. Your principal stays invested until maturity.</p></article></div><p>Returns depend on the terms you sign. <strong>Capital is at risk.</strong></p><a href="#blocks">Learn about funding blocks →</a><a class="blue" href="#active">Explore opportunities</a></section>`;
 const active = `<section id="active"><h2>Active funding opportunities</h2><p>Five rounds are listed in the investor brief. Confirm availability before investing.</p><div class="stage" role="region" aria-roledescription="carousel" aria-label="Funding opportunities. Swipe or use left and right arrows.">${offers.map(card).join("")}</div><div class="controls"><a class="primary" href="/opportunities/">View all opportunities <i>${arrow}</i></a></div></section>`;
 const blocks = `<section id="blocks"><h2>Where your money goes</h2><p>Space, Gear and Project currently target 30% over the agreed term. Ad Block runs for a few months with a variable return.</p><div>${[
   [
     "Project",
     "Fund films, music, podcasts, content series and training programmes. Income can come from licensing, sales and sponsorships.",
-    1,
   ],
   [
     "Gear",
     "Fund cameras, audio equipment and lighting kits for recording sessions and audiovisual productions.",
-    4,
   ],
   [
     "Space",
     "Fund creative spaces, production sets, recording studios and venues that earn money from bookings.",
-    5,
   ],
   [
     "Ad",
     "Promote finished projects and attract customers for businesses and services. Returns vary with campaign performance.",
-    7,
   ],
 ]
   .map(
-    ([n, d, i]) =>
-      `<article><img alt="" loading="lazy" src="/assets/${i}.webp"><h3>${n} Block</h3><p>${d}</p></article>`,
+    ([n, d]) =>
+      `<article><img alt="" loading="lazy" src="/assets/${n.toLowerCase()}.jpg"><h3>${n} Block</h3><p>${d}</p></article>`,
   )
   .join("")}</div></section>`;
 const pair = `<section class="pair"><a href="/opportunities/">Investments<strong>Invest with Gemedip</strong><span>Explore opportunities ${arrow}</span></a><a href="/diaspora/">Diaspora<strong>Invest from abroad</strong><span>Talk to our team ${arrow}</span></a></section>`;
@@ -129,13 +125,13 @@ page(
 page(
   "diaspora/",
   "Invest from abroad",
-  `<section class="project"><img alt="" src="/assets/6.webp"><div><strong>International and diaspora investors</strong><h1>Invest from abroad.</h1><p>Choose a Nigerian production, studio or equipment purchase to fund directly. Private placements start at ₦25,000.</p><p>Tell us your country, preferred currency and the project you have in mind. Our team will confirm your eligibility, available currencies, exchange costs and how you can receive payments.</p><p>Review the agreement before transferring funds. Your capital is at risk and you cannot withdraw it before maturity.</p><a class="accent" href="${chat + encodeURIComponent("Hi Gemedip, I would like to invest from abroad. Please confirm eligibility and currency options for my country.")}">Talk to us on WhatsApp →</a><p><a href="mailto:invest@gemedip.com.ng?subject=International%20investment">invest@gemedip.com.ng</a></p></div></section>` +
+  `<section class="project"><img alt="" src="/assets/partnership.jpg"><div><strong>International and diaspora investors</strong><h1>Invest from abroad.</h1><p>Choose a Nigerian production, studio or equipment purchase to fund directly. Private placements start at ₦25,000.</p><p>Tell us your country, preferred currency and the project you have in mind. Our team will confirm your eligibility, available currencies, exchange costs and how you can receive payments.</p><p>Review the agreement before transferring funds. Your capital is at risk and you cannot withdraw it before maturity.</p><a class="accent" href="${chat + encodeURIComponent("Hi Gemedip, I would like to invest from abroad. Please confirm eligibility and currency options for my country.")}">Talk to us on WhatsApp →</a><p><a href="mailto:invest@gemedip.com.ng?subject=International%20investment">invest@gemedip.com.ng</a></p></div></section>` +
     blocks,
 );
 page(
   "creators/",
   "Creator partnerships",
-  `<section class="project"><img alt="" src="/assets/6.webp"><div><strong>Creator partnerships</strong><h1>Project submissions are closed.</h1><p>We plan to partner with creators on funding future projects. You can explore the private placements currently listed by Gemedip.</p><a class="accent" href="/opportunities/">Explore opportunities →</a></div></section>`,
+  `<section class="project"><img alt="" src="/assets/creators.jpg"><div><strong>Creator partnerships</strong><h1>Project submissions are closed.</h1><p>We plan to partner with creators on funding future projects. You can explore the private placements currently listed by Gemedip.</p><a class="accent" href="/opportunities/">Explore opportunities →</a></div></section>`,
 );
 const review = `<section class="review"><h2>Before you invest</h2><p>Check the details of your funding agreement.</p><div>
 <article><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2v19m-6 0h12M2 6h20M6 6l-4 9h8L6 6m12 0-4 9h8l-4-9"/></svg><h3>Contract terms</h3><p>Check who is responsible for repaying your principal and what happens if a production runs behind schedule.</p></article>
@@ -148,7 +144,7 @@ for (const o of offers) {
   page(
     "opportunities/" + o.slug + "/",
     o.title,
-    `<section class="project"><img alt="" src="/assets/doc-0${o.image}.jpg"><div><a href="/opportunities/">← All opportunities</a><strong>${o.block} Block · Listed in the investor brief</strong><h1>${o.title}</h1><p>${o.summary}</p><dl><dt>Use of funds</dt><dd>${o.use}</dd><dt>Revenue source</dt><dd>${o.revenue}</dd><dt>Funding target</dt><dd>Request current allocation</dd><dt>Terms</dt><dd>${o.asset ? "From ₦25,000 · 30% target over 12 months" : "From ₦25,000 · 30% target over the agreed production term"}</dd></dl>
+    `<section class="project"><img alt="" src="/assets/${o.image}.jpg"><div><a href="/opportunities/">← All opportunities</a><strong>${o.block} Block · Listed in the investor brief</strong><h1>${o.title}</h1><p>${o.summary}</p><dl><dt>Use of funds</dt><dd>${o.use}</dd><dt>Revenue source</dt><dd>${o.revenue}</dd><dt>Funding target</dt><dd>Request current allocation</dd><dt>Terms</dt><dd>${o.asset ? "From ₦25,000 · 30% target over 12 months" : "From ₦25,000 · 30% target over the agreed production term"}</dd></dl>
 <a class="accent" href="${chat + encodeURIComponent("Hi Gemedip, is the " + o.title + " round still open? Please send me the current terms and funding target.")}">Request terms on WhatsApp →</a><p><a href="/investors/">Compare all four tiers →</a></p></div></section>` +
       (o.asset
         ? estimate

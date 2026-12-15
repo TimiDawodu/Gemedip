@@ -36,22 +36,22 @@ const rows = [
     "Invest",
     "We fund the cameras, studios and production spaces that creative teams in Lagos need to do their work.",
     "/opportunities/",
-    3,
+    "funding-agreement",
   ],
   [
     "Create",
     "Our teams produce music, films, digital series and broadcasts. Each project has its own audience and its own sources of income.",
     "/opportunities/film-series/",
-    0,
+    "doc-000",
   ],
   [
     "Operate",
     "We manage bookings, rent out equipment and distribute finished work. Monthly reports show investors what we produced and how it performed.",
     "/investors/",
-    11,
+    "studio-crew",
   ],
 ];
-export const work = `<section class="work" id="work"><p>Gemedip is an investment company and the creative funding arm of Genius Creative Brands in Lagos. Investors can fund projects directly across six creative sectors.</p><small>Our work</small><h2>What we do</h2>${rows.map(([h, p, url, img], i) => `<article><span>0${i + 1}</span><div><h3>${h}</h3><p>${p}</p><a href="${url}" aria-label="Explore ${h.toLowerCase()}">Explore <i aria-hidden="true">→</i></a></div><figure><img loading="lazy" alt="" src="/assets/doc-${String(img).padStart(3, "0")}.jpg"></figure></article>`).join("")}</section>`;
+export const work = `<section class="work" id="work"><p>Gemedip is an investment company and the creative funding arm of Genius Creative Brands in Lagos. Investors can fund projects directly across six creative sectors.</p><small>Our work</small><h2>What we do</h2>${rows.map(([h, p, url, img], i) => `<article><span>0${i + 1}</span><div><h3>${h}</h3><p>${p}</p><a href="${url}" aria-label="Explore ${h.toLowerCase()}">Explore <i aria-hidden="true">→</i></a></div><figure><img loading="lazy" alt="" src="/assets/${img}.jpg"></figure></article>`).join("")}</section>`;
 const sectors = [
   [
     "Music and music business",

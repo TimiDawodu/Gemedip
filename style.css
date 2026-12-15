@@ -1,12 +1,12 @@
 @font-face {
   font-family: Inter;
-  src: url(/assets/inter.woff2);
+  src: url(assets/inter.woff2);
   font-weight: 100 900;
   font-display: swap;
 }
 @font-face {
   font-family: Manrope;
-  src: url(/assets/manrope.woff2);
+  src: url(assets/manrope.woff2);
   font-weight: 200 800;
   font-display: swap;
 }
@@ -653,7 +653,7 @@ details p a {
   padding: 1.5vw;
 }
 .pair a {
-  background: #002932 url(/assets/mark.svg) no-repeat 94% 92%/20%;
+  background: #002932 url(assets/mark.svg) no-repeat 94% 92%/20%;
   color: white;
   border-radius: 9px;
   padding: 2.3vw;
@@ -664,7 +664,7 @@ details p a {
 .pair a:last-child {
   background:
     linear-gradient(#0007, #0002),
-    url(/assets/6.webp) center/cover;
+    url(assets/partnership.jpg) center/cover;
 }
 .pair strong {
   font-weight: 400;
@@ -1504,7 +1504,7 @@ nav a[aria-current] {
   bottom: 6%;
   width: 20%;
   aspect-ratio: 1;
-  background: url(/assets/mark.svg) center/contain;
+  background: url(assets/mark.svg) center/contain;
   filter: brightness(0) invert();
 }
 .pair span {
@@ -1529,7 +1529,7 @@ nav a[aria-current] {
   position: absolute;
   inset: -18vw 0 auto;
   height: 38vw;
-  background: url(/assets/mark.svg) center/contain no-repeat;
+  background: url(assets/mark.svg) center/contain no-repeat;
   opacity: 0.12;
   filter: grayscale(0.6);
   z-index: -1;
@@ -1789,3 +1789,25 @@ nav a[aria-current] {
     font-size: 27px;
   }
 }
+
+/* Preserve the portrait framing alongside the hero copy. */
+@media (min-width: 768px) {
+  .hero { background: #031117; }
+  .hero > img {
+    left: auto;
+    width: 61%;
+    object-position: center 62%;
+    mask-image: linear-gradient(to right, transparent, black 30%);
+  }
+}
+@media (max-width: 767px) {
+  .hero > img { height: 54%; object-position: center 67%; mask-image: linear-gradient(black 55%,transparent); }
+}
+.card img[src$="film-camera.jpg"] {object-position: center 90%}
+.card img[src$="production-camera.jpg"] {object-position: center 77%}
+.card img[src$="podcast-set.jpg"] {object-position: center 68%}
+.card img[src$="content-set.jpg"] {object-position: center 61%}
+.card img[src$="conference.jpg"] {object-position: center 59%}
+.work img[src$="funding-agreement.jpg"] {object-position: center 58%}
+.project img {aspect-ratio: 1 / 1;object-fit: cover}
+.project img[src$="film-camera.jpg"] {object-position: bottom}
