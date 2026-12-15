@@ -66,13 +66,22 @@ if (filters.length) {
 }
 const stage = $(".stage");
 if (stage) {
-  let current = 0,
-    start;
+  let current = 0;
   const cards = all(".stage .card");
   function select(index) {
     current = (index + cards.length) % cards.length;
     cards.forEach((card, i) => {
       let n = ((i - current + cards.length + 2) % cards.length) - 2;
+      // Keep the wrapping card behind the row instead of flying across it.
+      if (
+        !reduced.matches &&
+        Math.abs(n - Number(card.style.getPropertyValue("--n"))) > 2
+      ) {
+        card.animate(
+          [{ opacity: 0 }, { opacity: 0, offset: 0.77 }, { opacity: 1 }],
+          680,
+        );
+      }
       card.style.setProperty("--n", n);
       card.classList.toggle("selected", !n);
       card.style.opacity = Math.abs(n) > 2 ? 0 : 1;
@@ -84,13 +93,68 @@ if (stage) {
       "url(" + cards[current].querySelector("img").src + ")",
     );
   }
-  all(".controls button").forEach(
-    (b, i) => (b.onclick = () => select(current + (i ? 1 : -1))),
+  const reduced = matchMedia("(prefers-reduced-motion: reduce)");
+  const hint = new IntersectionObserver(
+    ([entry]) => {
+      if (!entry.isIntersecting) return;
+      hint.disconnect();
+      if (!reduced.matches && !drag) stage.classList.add("hint");
+    },
+    { threshold: 0.45 },
   );
-  stage.ontouchstart = (e) => (start = e.touches[0].clientX);
-  stage.ontouchend = (e) => {
-    let d = start - e.changedTouches[0].clientX;
-    if (Math.abs(d) > 50) select(current + Math.sign(d));
+  let drag,
+    suppressClick = false;
+  hint.observe(stage);
+  stage.ondragstart = () => false;
+  stage.onpointerdown = (e) => {
+    if (!e.isPrimary || e.button !== 0) return;
+    hint.disconnect();
+    stage.classList.remove("hint");
+    suppressClick = false;
+    drag = { id: e.pointerId, x: e.clientX, y: e.clientY };
+  };
+  stage.onpointermove = (e) => {
+    if (drag?.id !== e.pointerId) return;
+    const dx = e.clientX - drag.x;
+    if (!suppressClick) {
+      if (Math.abs(dx) < 6) return;
+      if (Math.abs(dx) < Math.abs(e.clientY - drag.y)) {
+        drag = null;
+        return;
+      }
+      suppressClick = true;
+      stage.setPointerCapture(e.pointerId);
+      stage.classList.add("dragging");
+    }
+    stage.style.transform =
+      "translateX(" + Math.max(-180, Math.min(180, dx * 0.72)) + "px)";
+  };
+  function finish(e) {
+    if (e.type === "lostpointercapture" && e.target !== stage) return;
+    if (drag?.id !== e.pointerId) return;
+    const dx = drag.x - e.clientX;
+    drag = null;
+    stage.classList.remove("dragging");
+    stage.style.transform = "";
+    if (e.type === "pointerup" && suppressClick && Math.abs(dx) > 32)
+      select(current + Math.sign(dx));
+  }
+  stage.onpointerup =
+    stage.onpointercancel =
+    stage.onlostpointercapture =
+      finish;
+  stage.onpointerleave = () => {
+    if (!suppressClick) drag = null;
+  };
+  stage.onclick = (e) => {
+    if (suppressClick && e.detail) e.preventDefault();
+  };
+  stage.onkeydown = (e) => {
+    if (!["ArrowLeft", "ArrowRight"].includes(e.key)) return;
+    e.preventDefault();
+    stage.classList.remove("hint");
+    select(current + (e.key === "ArrowRight" ? 1 : -1));
+    cards[current].focus({ preventScroll: true });
   };
   select(0);
 }
@@ -149,31 +213,6 @@ const observer = new IntersectionObserver((entries) =>
 all("section:not(:first-child) h2,.loop article,.pair a").forEach((x) =>
   observer.observe(x),
 );
-const audio = $(".sound audio");
-if (audio) {
-  const play = $(".sound button");
-  const reset = () => {
-    play.setAttribute("aria-pressed", "false");
-    play.setAttribute("aria-label", "Play studio income audio brief");
-  };
-  play.onclick = async () => {
-    if (audio.paused) {
-      try {
-        await audio.play();
-        play.setAttribute("aria-pressed", "true");
-        play.setAttribute("aria-label", "Pause audio brief");
-      } catch {
-        $(".transcript").open = true;
-      }
-    } else audio.pause();
-  };
-  audio.onpause = reset;
-  audio.ontimeupdate = () =>
-    ($(".sound time").textContent =
-      "0:" +
-      String(Math.max(0, Math.round(22 - audio.currentTime))).padStart(2, "0"));
-  audio.onended = () => ($(".sound time").textContent = "0:22");
-}
 all(".work article,.bulletins>*").forEach((item, i) => {
   item.style.setProperty(
     "--delay",

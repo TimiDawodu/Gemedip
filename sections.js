@@ -1,18 +1,36 @@
 const diagonal =
   '<span class="diagonal" aria-hidden="true"><svg viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M3 21L21 3H4M21 3V20"/></svg></span>';
-const audioText =
-  "A recording room can serve more than one artist. A podcast team can book it in the morning, and a singer can use it at night. Those bookings help the studio earn rental income. The same principle applies to cameras, lights and sound equipment. Before you invest, ask how often the equipment is booked, what it costs to maintain, and when payments are due. Your return depends on actual performance.";
+const stats = [
+  [
+    "Recorded music",
+    "US$120M",
+    "Recorded music revenue in sub-Saharan Africa in 2025, up 15.2% from 2024.",
+    "IFPI · 2026",
+    "https://www.ifpi.org/global-music-report-2026-global-recorded-music-revenues-grow-6-4-as-record-companies-drive-innovation/",
+  ],
+  [
+    "Cinema",
+    "₦15.6B",
+    "Box office revenue across 122 West African cinemas in 2025.",
+    "FilmOne via Punch · 2026",
+    "https://punchng.com/west-african-cinemas-generate-n15-6bn-in-2025/",
+  ],
+  [
+    "Podcasts",
+    "≈60M",
+    "Hours of podcasts streamed in Nigeria during Spotify’s first five years, from 2021 to 2026.",
+    "Spotify · 2026",
+    "https://newsroom.spotify.com/2026-02-23/5-years-nigeria-music-trends/",
+  ],
+];
 export const news = `<section class="editorial" id="insights"><div class="bulletins">
-<h2>Gemedip <br>Investor news</h2>
-<a href="/opportunities/"><span>Funding rounds ${diagonal}</span><strong>Five ways to fund Nigerian creativity</strong><p>Explore the studios, equipment and productions listed in our investor brief. Each round closes when it reaches its funding target.</p></a>
-<div class="sound"><a href="/opportunities/podcast-studios/"><span>Audio brief ${diagonal}</span><strong>#01</strong></a>
-<audio preload="none" src="/assets/studios.mp3"></audio><button aria-label="Play studio income audio brief" aria-pressed="false"><i></i><span aria-hidden="true">${[10, 18, 9, 14, 6, 11, 18, 8, 14, 10].map((v, i) => `<b style="height:${v}px;animation-delay:-${i * 0.13}s"></b>`).join("")}</span><time>0:22</time></button></div>
-<a href="/investors/"><span>Investor guide ${diagonal}</span><strong>Choose<br>your tier</strong><div><img src="/assets/doc-020.jpg" alt=""><p>Four tiers<br>From ₦25,000</p></div></a>
-</div><details class="transcript"><summary>Audio transcript</summary><p>${audioText}</p></details>
-<div class="statement"><a href="/opportunities/audiovisual-equipment/"><img loading="lazy" src="/assets/doc-003.jpg" alt="">Audiovisual equipment ${diagonal}</a>
-<h2>Invest in the studios, gear and stories behind Nigerian creativity.</h2>
-<a class="experts" href="/#contact"><img src="/assets/0.webp" alt=""><img src="/assets/1.webp" alt=""><img src="/assets/3.webp" alt=""><span>Contact<br>our team</span></a>
-<a href="/opportunities/film-series/"><img loading="lazy" src="/assets/doc-028.jpg" alt="">Film and series production ${diagonal}</a></div></section>`;
+<h2>Creative <br>Industry Stats</h2>
+${stats.map(([title, figure, description, source, url]) => `<a href="${url}" target="_blank" rel="noopener"><span>${title} ${diagonal}</span><strong>${figure}</strong><p>${description}</p><small>${source}</small></a>`).join("")}
+</div>
+<div class="statement">
+<h2>Invest in the infrastructure behind African creativity.</h2>
+<a class="experts" href="/#contact">${["#ffb987", "#eae1d4", "#ff8858"].map((fill) => `<svg aria-hidden="true" viewBox="0 0 40 40" width="40" height="40" fill="#222"><circle cx="20" cy="20" r="19.5" fill="${fill}" stroke="#222"/><circle cx="20" cy="15" r="7"/><path d="M7 33C8 20 32 20 33 33Q20 45 7 33"/></svg>`).join("")}<span>Contact<br>our team</span></a>
+</div></section>`;
 const rows = [
   [
     "Invest",
