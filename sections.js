@@ -23,11 +23,11 @@ const stats = [
     "https://newsroom.spotify.com/2026-02-23/5-years-nigeria-music-trends/",
   ],
 ];
-export const news = `<section class="editorial" id="insights"><div class="bulletins">
+export const industryStats = `<section class="editorial" id="insights"><div class="bulletins">
 <h2>Creative <br>Industry Stats</h2>
 ${stats.map(([title, figure, description, source, url]) => `<a href="${url}" target="_blank" rel="noopener"><span>${title} ${diagonal}</span><strong>${figure}</strong><p>${description}</p><small>${source}</small></a>`).join("")}
-</div>
-<div class="statement">
+</div></section>`;
+export const contactPanel = `<section class="editorial"><div class="statement">
 <h2>Invest in the infrastructure behind African creativity.</h2>
 <a class="experts" href="/#contact">${["#ffb987", "#eae1d4", "#ff8858"].map((fill) => `<svg aria-hidden="true" viewBox="0 0 40 40" width="40" height="40" fill="#222"><circle cx="20" cy="20" r="19.5" fill="${fill}" stroke="#222"/><circle cx="20" cy="15" r="7"/><path d="M7 33C8 20 32 20 33 33Q20 45 7 33"/></svg>`).join("")}<span>Contact<br>our team</span></a>
 </div></section>`;
@@ -51,7 +51,7 @@ const rows = [
     "studio-crew",
   ],
 ];
-export const work = `<section class="work" id="work"><p>Gemedip is an investment company and the creative funding arm of Genius Creative Brands in Lagos. Investors can fund projects directly across six creative sectors.</p><small>Our work</small><h2>What we do</h2>${rows.map(([h, p, url, img], i) => `<article><span>0${i + 1}</span><div><h3>${h}</h3><p>${p}</p><a href="${url}" aria-label="Explore ${h.toLowerCase()}">Explore <i aria-hidden="true">→</i></a></div><figure><img loading="lazy" alt="" src="/assets/${img}.jpg"></figure></article>`).join("")}</section>`;
+export const work = `<section class="work" id="work"><p>Gemedip is an investment company focused on Africa’s creative and media industries. Genius Creative Brands, a Nigerian media company with divisions in music, film and broadcasting, runs the funding programme. You can invest directly in the films, studios and equipment that power Africa’s creative economy.</p><small>Our work</small><h2>What we do</h2>${rows.map(([h, p, url, img], i) => `<article><span>0${i + 1}</span><div><h3>${h}</h3><p>${p}</p><a href="${url}" aria-label="Explore ${h.toLowerCase()}">Explore <i aria-hidden="true">→</i></a></div><figure><img loading="lazy" alt="" src="/assets/${img}.jpg"></figure></article>`).join("")}</section>`;
 const sectors = [
   [
     "Music and music business",

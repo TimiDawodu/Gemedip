@@ -1155,8 +1155,8 @@ nav a[aria-current] {
 .work > p {
   font-size: clamp(24px, 2.32vw, 44px);
   line-height: 1.12;
-  max-width: 48vw;
-  margin-bottom: 9.8vw;
+  max-width: 68vw;
+  margin-bottom: 6vw;
   color: #353535;
   letter-spacing: -0.035em;
 }
@@ -1245,8 +1245,11 @@ nav a[aria-current] {
   color: #2c3b49;
   position: relative;
   isolation: isolate;
-  padding: 10vw 7% 0;
+  padding: 0 7%;
   overflow: hidden;
+}
+#insights {
+  padding-block: clamp(42px, 5vw, 90px);
 }
 .bulletins {
   display: grid;
@@ -1514,7 +1517,7 @@ nav a[aria-current] {
     margin-bottom: 14px;
   }
   .editorial {
-    padding: 64px 5% 0;
+    padding: 0 5%;
   }
   .bulletins {
     grid-template-columns: repeat(2, minmax(0, 1fr));

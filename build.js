@@ -1,4 +1,4 @@
-import { news, work, guide } from "./sections.js";
+import { industryStats, contactPanel, work, guide } from "./sections.js";
 import { mkdirSync, writeFileSync, cpSync } from "node:fs";
 import { offers } from "./offers.js";
 mkdirSync("docs", { recursive: true });
@@ -14,7 +14,7 @@ const header = `<header>${logo}<nav id="menu"><a href="/#how">How it works</a><a
 const faq = [
   [
     "What is Gemedip?",
-    "Gemedip is an investment company and the creative funding arm of Genius Creative Brands. Through the Genius Media Investment Program, eligible investors can fund specific projects in Nigeria by private placement.",
+    "Genius Creative Brands describes Gemedip as Nigeria’s first investment company dedicated to the creative and media industries. It runs the Genius Media Investment Program, which lets eligible investors in Nigeria and abroad fund individual projects through private placements.",
   ],
   [
     "How do I fund a project?",
@@ -109,11 +109,12 @@ page(
   "",
   "Invest in African creativity",
   hero +
+    industryStats +
     work +
     how +
     active +
     blocks +
-    news +
+    contactPanel +
     `<section id="faq"><h2>Frequently asked questions</h2>${questions}</section>` +
     pair,
 );
