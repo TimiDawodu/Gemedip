@@ -77,7 +77,7 @@ if (stage) {
         .filter((a) => a.id === "wrap")
         .forEach((a) => a.cancel());
       card.style.setProperty("--n", n);
-      card.style.setProperty("--drop", n * n * 16 + "px");
+      card.style.setProperty("--drop", -16 * n * n + "px");
       if (!reduced.matches && Math.abs(n - previous) > 2) {
         card.classList.add("wrapping");
         void card.offsetWidth;
@@ -100,17 +100,8 @@ if (stage) {
     );
   }
   const reduced = matchMedia("(prefers-reduced-motion: reduce)");
-  const hint = new IntersectionObserver(
-    ([entry]) => {
-      if (!entry.isIntersecting) return;
-      hint.disconnect();
-      if (!reduced.matches && !drag) stage.classList.add("hint");
-    },
-    { threshold: 0.45 },
-  );
   let drag,
     suppressClick = false;
-  hint.observe(stage);
   let lastWheel = -Infinity;
   stage.addEventListener(
     "wheel",
@@ -119,7 +110,6 @@ if (stage) {
       e.preventDefault();
       const now = performance.now();
       if (now - lastWheel > 200) {
-        stage.classList.remove("hint");
         select(current + Math.sign(e.deltaX));
       }
       lastWheel = now;
@@ -129,8 +119,6 @@ if (stage) {
   stage.ondragstart = () => false;
   stage.onpointerdown = (e) => {
     if (!e.isPrimary || e.button !== 0) return;
-    hint.disconnect();
-    stage.classList.remove("hint");
     suppressClick = false;
     drag = { id: e.pointerId, x: e.clientX, y: e.clientY };
   };
@@ -181,7 +169,6 @@ if (stage) {
   stage.onkeydown = (e) => {
     if (!["ArrowLeft", "ArrowRight"].includes(e.key)) return;
     e.preventDefault();
-    stage.classList.remove("hint");
     select(current + (e.key === "ArrowRight" ? 1 : -1));
     cards[current].focus({ preventScroll: true });
   };
